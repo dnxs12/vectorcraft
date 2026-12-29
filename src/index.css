@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by a `.dark` class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Design tokens ──────────────────────────────────────────────
+   Cool, neutral graphite palette with crisp hairlines and a single
+   cold-blue signal accent. Every component uses these semantic
+   tokens, never raw Tailwind palette colours.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  --canvas: #f3f4f6;
+  --surface: #ffffff;
+  --sunken: #e9ebef;
+  --line: #dcdfe5;
+  --line-strong: #c3c8d1;
+  --ink: #0d0f12;
+  --ink-2: #4b515c;
+  --ink-3: #868c97;
+  --accent: #2f6bff;
+  --accent-hover: #1f58e8;
+  --accent-soft: #dce6ff;
+  --ok: #12a26b;
+  --danger: #e0393e;
+  --stage: #e4e6ea;
+  --checker-a: #ffffff;
+  --checker-b: #eceef1;
+  --bevel: rgb(255 255 255 / 0.6);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0a0b0d;
+  --surface: #111317;
+  --sunken: #07080a;
+  --line: #22252b;
+  --line-strong: #343841;
+  --ink: #f2f4f7;
+  --ink-2: #a3a9b4;
+  --ink-3: #6a707b;
+  --accent: #4a80ff;
+  --accent-hover: #6693ff;
+  --accent-soft: #0f1d3d;
+  --ok: #2fcf8e;
+  --danger: #ff5b5f;
+  --stage: #060709;
+  --checker-a: #15171b;
+  --checker-b: #0f1114;
+  --bevel: rgb(255 255 255 / 0.04);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-stage: var(--stage);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--accent) 10%, transparent), transparent),
+      var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: "ss01", "cv11", "tnum";
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  :focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+/* ─── Small reusable primitives ─────────────────────────────── */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.125rem;
+    padding: 0 0.875rem;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    user-select: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled { opacity: 0.4; }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 86%, var(--canvas)); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  }
+  .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+  .btn-outline:hover:not(:disabled) { border-color: var(--ink-3); }
+
+  .btn-ghost { color: var(--ink-2); }
+  .btn-ghost:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 10px;
+    color: var(--ink-2);
+    transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, color 120ms ease;
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+  .icon-btn[data-active="true"] { background: var(--ink); color: var(--canvas); }
+
+  /* Segmented control */
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+  }
+  .seg > button {
+    flex: 1;
+    height: 1.625rem;
+    padding: 0 0.65rem;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, color 120ms ease;
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .seg > button:hover { color: var(--ink); }
+  .seg > button[data-active="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    color: var(--ink-3);
+    background: var(--surface);
+  }
+
+  .field {
+    height: 2rem;
+    width: 100%;
+    padding: 0 0.6rem;
+    border-radius: 4px;
+    background: var(--sunken);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .field:focus { outline: none; border-color: var(--accent); }
+
+  /* Toggle switch */
+  .switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition: background-color 120ms linear;
+  }
+  .switch[data-checked="true"] { background: var(--accent); }
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .switch[data-checked="true"] .switch-thumb { transform: translateX(13px); }
+
+  /* Inner top hairline highlight for crisp panel edges */
+  .bevel { box-shadow: inset 0 1px 0 var(--bevel); }
+}
+
+/* ─── Range slider ──────────────────────────────────────────── */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  --fill: 50%;
+}
+input[type="range"].range:focus { outline: none; }
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--accent) 0 var(--fill), var(--line-strong) var(--fill) 100%);
+}
+input[type="range"].range::-moz-range-track { height: 2px; background: var(--line-strong); }
+input[type="range"].range::-moz-range-progress { height: 2px; background: var(--accent); }
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 2px;
+  background: var(--ink);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: transform 80ms linear;
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ink);
+  border: 2px solid var(--surface);
+}
+input[type="range"].range:active::-webkit-slider-thumb { transform: scale(1.15); }
+input[type="range"].range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+
+/* ─── Canvas helpers ────────────────────────────────────────── */
+.checker {
+  background-color: var(--checker-a);
+  background-image:
+    linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+}
+
+.dot-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.svg-fit svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: geometricPrecision;
+}
+
+/* Thin scrollbars */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 0; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Indeterminate progress bar */
+@keyframes slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.progress-indeterminate {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  background: var(--line);
+}
+.progress-indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: slide 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-in { animation: fade-in 140ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; transform: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  header, [class*="backdrop-blur"] {
+    background-color: var(--surface) !important;
+    backdrop-filter: none !important;
+  }
+}
